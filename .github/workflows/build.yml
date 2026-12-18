@@ -18,11 +18,18 @@ jobs:
         with:
           gradle-version: 9.8.2
 
+      - name: Unpack project archive
+        run: |
+          ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
+          if [ -n "$ZIP" ]; then
+            unzip -oq "$ZIP" -d unpacked
+          fi
+
       - name: Find project folder
         run: |
           SETTINGS=$(find . -name settings.gradle -not -path './.git/*' | head -n 1)
           if [ -z "$SETTINGS" ]; then
-            echo "settings.gradle not found. Upload the whole project."
+            echo "settings.gradle not found. Upload the project or its zip."
             exit 1
           fi
           echo "PROJECT_DIR=$(dirname "$SETTINGS")" >> "$GITHUB_ENV"
