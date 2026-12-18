@@ -14,13 +14,24 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Make gradlew executable
-        run: chmod +x gradlew
+      - name: Find project folder
+        run: |
+          WRAPPER=$(find . -name gradlew -not -path './.git/*' | head -n 1)
+          if [ -z "$WRAPPER" ]; then
+            echo "gradlew not found in the repository. Upload the file named gradlew."
+            exit 1
+          fi
+          echo "PROJECT_DIR=$(dirname "$WRAPPER")" >> "$GITHUB_ENV"
 
       - name: Build
-        run: ./gradlew build
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          chmod +x gradlew
+          ./gradlew build
 
       - uses: actions/upload-artifact@v4
         with:
           name: aiplayers-jar
-          path: build/libs/*.jar
+          path: |
+            ${{ env.PROJECT_DIR }}/build/libs/*.jar
+            !${{ env.PROJECT_DIR }}/build/libs/*-sources.jar
