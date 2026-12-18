@@ -14,20 +14,22 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.8.2
+
       - name: Find project folder
         run: |
-          WRAPPER=$(find . -name gradlew -not -path './.git/*' | head -n 1)
-          if [ -z "$WRAPPER" ]; then
-            echo "gradlew not found in the repository. Upload the file named gradlew."
+          SETTINGS=$(find . -name settings.gradle -not -path './.git/*' | head -n 1)
+          if [ -z "$SETTINGS" ]; then
+            echo "settings.gradle not found. Upload the whole project."
             exit 1
           fi
-          echo "PROJECT_DIR=$(dirname "$WRAPPER")" >> "$GITHUB_ENV"
+          echo "PROJECT_DIR=$(dirname "$SETTINGS")" >> "$GITHUB_ENV"
 
       - name: Build
         working-directory: ${{ env.PROJECT_DIR }}
-        run: |
-          chmod +x gradlew
-          ./gradlew build
+        run: gradle build
 
       - uses: actions/upload-artifact@v4
         with:
